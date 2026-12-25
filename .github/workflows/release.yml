@@ -1,0 +1,18 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./package.sh && test -f "dist/DomainExpiry-${GITHUB_REF_NAME#v}.zip"
+      - run: gh release create "$GITHUB_REF_NAME" "dist/DomainExpiry-${GITHUB_REF_NAME#v}.zip" --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}

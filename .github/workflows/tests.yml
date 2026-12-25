@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kanboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v1.2.40, v1.2.50, latest]
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker pull -q "kanboard/kanboard:${{ matrix.version }}"
+      - run: python3 tests/e2e.py "${{ matrix.version }}"
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./package.sh && unzip -l dist/*.zip && unzip -p dist/*.zip DomainExpiry/Plugin.php | php -l
